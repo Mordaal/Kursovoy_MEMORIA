@@ -1,0 +1,42 @@
+flowchart TB
+    subgraph Client["Browser Client (Port 8080 / 3000)"]
+        direction TB
+        UI["Editorial 3D Shelf & Notebook UI\n(ShelfEngine, BookDetailView, VaultDrawerView)"]
+        TSCore["@folio12/almanac-core (.tgz)\nDomain Models · 5 GoF Patterns · DataView .almn Codec\nUnicode RegExp · EN/RU/TR i18n"]
+        IDB[("IndexedDB / localStorage\nOffline-First Local Persistence")]
+        Sync["ApiSyncAdapter\nAuto-detects /api/health"]
+
+        UI --> TSCore
+        UI --> IDB
+        UI --> Sync
+    end
+
+    subgraph Proxy["Nginx Reverse Proxy Container (nginx:1.27-alpine)"]
+        direction TB
+        Static["Static SPA Bundle\n(/usr/share/nginx/html)"]
+        ApiProxy["Reverse Proxy\n/api/* -> http://backend:8000"]
+    end
+
+    subgraph Backend["Python 3.12 FastAPI Container (Port 8000)"]
+        direction TB
+        FastAPI["FastAPI REST API (app/routes.py)\n/api/health · /api/almanac\n/api/export|import/binary & json\n/api/search · /api/logs"]
+        PyCore["almanac_core_py (.whl)\nStrict OOP · 5 GoF Patterns · struct+zlib .almn Codec\nUnicode re · EN/RU/TR i18n"]
+        Repo["AlmanacRepository\nPath-Confined Atomic Persistence"]
+        Logger["RotatingFileLogger\nRotatingFileHandler + 500-Entry Ring"]
+
+        FastAPI --> PyCore
+        FastAPI --> Repo
+        FastAPI --> Logger
+        PyCore --> Logger
+    end
+
+    subgraph Volumes["Persistent Docker Volumes"]
+        DataVol[("folio12_data\ndata/almanac.almn & almanac.json")]
+        LogVol[("folio12_logs\nlogs/folio12.log (.1..3)")]
+    end
+
+    Client -- "HTTP / Assets" --> Static
+    Sync -- "JSON v1 & Big-Endian .almn\n(Byte-for-Byte Compatible)" --> ApiProxy
+    ApiProxy --> FastAPI
+    Repo --> DataVol
+    Logger --> LogVol

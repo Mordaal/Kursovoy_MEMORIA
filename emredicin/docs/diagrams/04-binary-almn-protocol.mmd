@@ -1,0 +1,32 @@
+flowchart LR
+    subgraph Header["1. Header (11 Bytes, Big-Endian >4sBHI)"]
+        H1["Magic (4B)\n0x41 4C 4D 4E\n'ALMN'"]
+        H2["Version (1B)\nuint8 = 1"]
+        H3["Year (2B)\nuint16\ne.g. 2026"]
+        H4["Record Count (4B)\nuint32 N\n(0..360)"]
+        H1 --- H2 --- H3 --- H4
+    end
+
+    subgraph Record["2. Page Record k (Repeated N Times)"]
+        R1["Coords & Flags (3B)\nmonthIndex (0..11)\npageNumber (1..30)\nflags: b0=hasBM b1=armed b2-3=prio"]
+        R2["Bookmark RGB & Time (5B)\nbmR, bmG, bmB (0..255)\nhour (0..23 | 255)\nminute (0..59 | 255)"]
+        R3["Timestamp (8B)\nIEEE 754 float64\nupdatedAt (epoch ms)"]
+        R4["UTF-8 Strings (Variable)\nuint16 titleLen + UTF-8\nuint32 bodyLen + UTF-8\nuint16 bmLabelLen + UTF-8"]
+        R1 --- R2 --- R3 --- R4
+    end
+
+    subgraph Trailer["3. Integrity Trailer (4 Bytes, >I)"]
+        CRC["IEEE 802.3 CRC32 (4B)\nTS: Crc32.compute(payload)\nPy: zlib.crc32(payload) & 0xFFFFFFFF"]
+    end
+
+    Header --> Record --> Trailer
+
+    subgraph Parity["Cross-Language Verification"]
+        Check{"Stored CRC32 ==\nComputed CRC32?"}
+        Valid["Hydrate AlmanacSnapshot\n(Identical in TypeScript & Python)"]
+        Corrupt["Throw BinarySerializationError\nLog ERROR to RotatingFileLogger\nHTTP 400 Localized Error"]
+        Check -- "Match" --> Valid
+        Check -- "1-Bit Tamper / Mismatch" --> Corrupt
+    end
+
+    Trailer --> Check

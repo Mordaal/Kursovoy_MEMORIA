@@ -1,0 +1,189 @@
+classDiagram
+    direction TB
+
+    class AbstractEntity {
+        <<abstract>>
+        -id: str
+        -created_at: float
+        -updated_at: float
+        +id() str
+        +created_at() float
+        +updated_at() float
+        +validate()* None
+        +clone()* AbstractEntity
+    }
+
+    class AbstractPageItem {
+        <<abstract>>
+        +kind()* str
+        +get_summary(locale: str)* str
+        +matches_query(pattern: Pattern)* bool
+    }
+
+    class TextNoteItem {
+        -title: str
+        -body: str
+        +kind() str
+        +update(title: str, body: str) None
+        +is_empty() bool
+        +validate() None
+        +get_summary(locale: str) str
+        +matches_query(pattern: Pattern) bool
+    }
+
+    class ReminderBookmark {
+        -__color_hex: str
+        -__label: str
+        -__reminder_hour: int?
+        -__reminder_minute: int?
+        -__armed: bool
+        +color_hex() str
+        +color_hex(value: str) None
+        +to_rgb_tuple() tuple~int,int,int~
+        +rgb_to_hex(r: int, g: int, b: int)$ str
+        +validate() None
+        +get_summary(locale: str) str
+        +matches_query(pattern: Pattern) bool
+    }
+
+    class ChecklistItem {
+        -text: str
+        -checked: bool
+        -line_index: int
+        +toggle() None
+        +validate() None
+        +get_summary(locale: str) str
+        +matches_query(pattern: Pattern) bool
+    }
+
+    class PageModel {
+        -__month_index: int
+        -__page_number: int
+        -__note: TextNoteItem
+        -__bookmark: ReminderBookmark?
+        -__priority: PriorityLevel
+        +items() list~AbstractPageItem~
+        +update_note(title: str, body: str) None
+        +set_bookmark(bm: ReminderBookmark?) None
+        +to_snapshot() PageSnapshot
+        +apply_snapshot(snap: PageSnapshot) None
+    }
+
+    class MonthBookModel {
+        +meta: MonthMetadata
+        -__pages: list~PageModel~
+        +get_page(page_number: int) PageModel
+        +get_non_empty_snapshots() list~PageSnapshot~
+        +build_year_books(snap: AlmanacSnapshot)$ list~MonthBookModel~
+    }
+
+    class PageItemFactory {
+        <<factory>>
+        +create(kind: str, **kwargs)$ AbstractPageItem
+        +create_bookmark(page_id: str, color_hex: str, ...)$ ReminderBookmark
+    }
+
+    class AbstractSerializer~T~ {
+        <<abstract>>
+        +format_name()* str
+        +file_extension()* str
+        +mime_type()* str
+        +serialize(snapshot: AlmanacSnapshot) T
+        +deserialize(raw: T) AlmanacSnapshot
+        #_encode(snapshot: AlmanacSnapshot)* T
+        #_decode(raw: T)* AlmanacSnapshot
+    }
+
+    class JsonSerializer {
+        +format_name() str
+        #_encode(snapshot: AlmanacSnapshot) str
+        #_decode(raw: str) AlmanacSnapshot
+    }
+
+    class BinarySerializer {
+        +format_name() str
+        +compute_crc32(payload: bytes)$ int
+        #_encode(snapshot: AlmanacSnapshot) bytes
+        #_decode(raw: bytes) AlmanacSnapshot
+    }
+
+    class ISearchStrategy {
+        <<interface>>
+        +kind()* str
+        +execute(books: list~MonthBookModel~, pattern: str, flags: str)* SearchOutput
+    }
+
+    class RegexSearchStrategy {
+        +execute(books, pattern, flags) SearchOutput
+    }
+
+    class TagSearchStrategy {
+        +execute(books, pattern, flags) SearchOutput
+    }
+
+    class BookmarkColorSearchStrategy {
+        +execute(books, pattern, flags) SearchOutput
+    }
+
+    class ICommand {
+        <<interface>>
+        +name()* str
+        +execute()* None
+        +undo()* None
+    }
+
+    class CommandManager {
+        -__max_depth: int
+        -__undo_stack: list~ICommand~
+        -__redo_stack: list~ICommand~
+        +execute(cmd: ICommand) None
+        +undo() bool
+        +redo() bool
+    }
+
+    class EventBus {
+        <<observer>>
+        -__listeners: dict
+        +subscribe(event_name: str, cb) Callable
+        +unsubscribe(event_name: str, cb) None
+        +publish(event_name: str, payload: dict) int
+    }
+
+    class RotatingFileLogger {
+        <<singleton>>
+        -__instance: RotatingFileLogger
+        -__ring: deque~LogEntry~
+        +get_instance(log_path)$ RotatingFileLogger
+        +log(level, scope, message) LogEntry
+        +get_entries(level) list~LogEntry~
+    }
+
+    class LocalizationService {
+        <<singleton>>
+        -__instance: LocalizationService
+        -__locale: SupportedLocale
+        +get_instance()$ LocalizationService
+        +t(key, locale, **params) str
+        +format_page_date(year, month, page, locale) str
+    }
+
+    AbstractEntity <|-- AbstractPageItem
+    AbstractEntity <|-- PageModel
+    AbstractEntity <|-- MonthBookModel
+    AbstractPageItem <|-- TextNoteItem
+    AbstractPageItem <|-- ReminderBookmark
+    AbstractPageItem <|-- ChecklistItem
+
+    MonthBookModel "1" *-- "30" PageModel : owns
+    PageModel "1" *-- "1" TextNoteItem : note
+    PageModel "1" o-- "0..1" ReminderBookmark : bookmark
+    PageModel ..> ChecklistItem : derives from body
+    PageItemFactory ..> AbstractPageItem : creates
+
+    AbstractSerializer <|-- JsonSerializer
+    AbstractSerializer <|-- BinarySerializer
+    ISearchStrategy <|.. RegexSearchStrategy
+    ISearchStrategy <|.. TagSearchStrategy
+    ISearchStrategy <|.. BookmarkColorSearchStrategy
+    CommandManager o-- "*" ICommand : manages
+    BinarySerializer ..> RotatingFileLogger : logs CRC32 errors

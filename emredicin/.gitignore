@@ -1,0 +1,43 @@
+# Node / TypeScript / Vite
+node_modules/
+dist/
+dist-release/
+build/
+coverage/
+*.tgz
+.vite/
+
+# Python / Virtualenvs / Packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.whl
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Runtime Data & Rotating Logs
+logs/
+*.log
+*.log.*
+data/*.almn
+data/*.json
+
+# Generated API Docs
+docs/api/
+docs/python-api/
+
+# Environment & OS / IDE
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

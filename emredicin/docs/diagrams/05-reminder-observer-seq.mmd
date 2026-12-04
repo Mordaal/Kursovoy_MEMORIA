@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Detail as BookDetailView
+    participant Cmd as CommandManager
+    participant Page as PageModel
+    participant Bus as EventBus (Observer)
+    participant Sched as ReminderScheduler
+    participant Store as AlmanacStore
+    participant API as FastAPI Backend (/api/almanac)
+    participant Log as RotatingFileLogger
+
+    User->>Detail: Attach Colored Bookmark (#C83E2B @ 09:30, Armed)
+    Detail->>Cmd: execute(SetBookmarkCommand(page, bookmark))
+    Cmd->>Page: setBookmark(bookmark)
+    Page-->>Page: Validate HEX (#RRGGBB) & Time (0..23, 0..59)
+    Cmd->>Bus: publish("bookmark:changed", {monthIndex, pageNumber, bookmark})
+
+    par Observer Fan-Out
+        Bus->>Sched: onBookmarkChanged -> Schedule Trigger Window
+        Bus->>Store: persistSnapshot() -> Write IndexedDB
+        Bus->>Detail: Re-render Ribbon Tab & Spine Indicator
+    end
+
+    Store->>API: PUT /api/almanac (JSON v1 Snapshot)
+    API->>API: Validate via JsonSerializer & Encode .almn + CRC32
+    API->>Log: INFO [AlmanacRepository] Persisted edition (CRC32)
+    API-->>Store: 200 OK { crc32, localized message }
+
+    Note over Sched: Clock reaches 09:30 on target day
+    Sched->>Bus: publish("reminder:triggered", {monthIndex, pageNumber, colorHex})
+    Bus->>User: Display ReminderAlertView (Jump to Page / Snooze / Dismiss)

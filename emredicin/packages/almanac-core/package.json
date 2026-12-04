@@ -1,0 +1,18 @@
+{
+  "name": "@folio12/almanac-core",
+  "version": "1.0.0",
+  "description": "Reusable TypeScript core library for MEMORİA — 3D shelf math, OOP almanac domain, patterns, binary .almn & JSON serializers, RegExp text processor, logger, and i18n.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  },
+  "files": ["src", "dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

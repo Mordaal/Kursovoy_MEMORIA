@@ -1,0 +1,42 @@
+# Multi-stage production build for MEMORİA Python 3.12 FastAPI Backend + almanac_core_py wheel
+
+FROM python:3.12-slim AS wheel-builder
+WORKDIR /build
+
+RUN pip install --no-cache-dir build==1.2.2
+
+COPY backend/pyproject.toml /build/backend/pyproject.toml
+COPY backend/almanac_core_py /build/backend/almanac_core_py
+
+# Build genuine installable wheel (.whl) for custom library almanac_core_py
+RUN python -m build --wheel --outdir /wheels /build/backend
+
+# Stage 2: Lean non-root FastAPI runtime
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    FOLIO12_DATA_DIR=/app/data \
+    FOLIO12_LOG_PATH=/app/logs/folio12.log
+
+WORKDIR /app
+
+COPY backend/requirements.txt /app/requirements.txt
+COPY --from=wheel-builder /wheels/*.whl /tmp/wheels/
+
+RUN pip install --no-cache-dir /tmp/wheels/*.whl \
+    && pip install --no-cache-dir -r /app/requirements.txt \
+    && rm -rf /tmp/wheels \
+    && useradd --create-home --shell /bin/bash folio \
+    && mkdir -p /app/data /app/logs \
+    && chown -R folio:folio /app
+
+COPY --chown=folio:folio backend/app /app/app
+
+USER folio
+EXPOSE 8000
+
+HEALTHCHECK --interval=20s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)" || exit 1
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

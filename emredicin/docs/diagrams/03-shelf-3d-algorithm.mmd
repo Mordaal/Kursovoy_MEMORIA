@@ -1,0 +1,23 @@
+flowchart TD
+    Start(["Animation Frame Tick (Single rAF Loop)"]) --> Inputs["Collect Input Events\n(Pointer Drag · Wheel · Arrow Keys · Q1–Q4 Tabs)"]
+    Inputs --> Target["Update targetIndex\n(Continuous Wrap-Around Modulo 12)"]
+    Target --> Dt["Compute Clamped Frame Delta\ndt = min(now - lastTime, 0.05s)"]
+    Dt --> Damp["Exponential Frame-Rate-Independent Damping\nalpha = 1 - exp(-k * dt)\ncurrentIndex += shortestCircularDelta * alpha"]
+    Damp --> Velocity["Update Angular Velocity & Motion Tilt\ntilt = clamp(velocity * factor, -maxTilt, maxTilt)"]
+
+    Velocity --> LoopBooks{"For each book i in 0..11"}
+    LoopBooks --> Wrap["ShelfMath.circularDelta(i, currentIndex, 12)\nd in [-6, +6]"]
+    Wrap --> Pose["Compute 3D Pose\ntranslateX(arcOffset) · translateZ(depth)\nrotateY(fanAngle + tilt) · scale(focusCurve)"]
+    Pose --> ZIndex["Assign Deterministic z-index\nround(100 - abs(d) * 10)"]
+    ZIndex --> Ribbon["Position Physical Bookmark Ribbons\n(Top Edge Color Tabs from Bookmarked Pages)"]
+    Ribbon --> LoopBooks
+
+    LoopBooks -- "All 12 Updated" --> CheckClick{"User Clicked Active Book?"}
+    CheckClick -- "No" --> Start
+    CheckClick -- "Yes" --> Snapshot["Measure Source Book Bounding Rect\n(FLIP First Measurement)"]
+    Snapshot --> MountDetail["Mount BookDetailView & Measure Target Rect\n(FLIP Last Measurement)"]
+    MountDetail --> WAAPI["Run WAAPI 3D Open Transition (780ms)\nPure transform Matrix (0 CSS @keyframes, 0 Opacity Fades)"]
+    WAAPI --> ActiveNote["Interactive 30-Page Spread\n(Note Editor · Bookmark Picker · Reminder Clock)"]
+    ActiveNote --> CloseBook{"User Closes Book?"}
+    CloseBook -- "Yes" --> ReverseWAAPI["Run WAAPI 3D Close Transition (520ms)\nReturn Book Flush to Shelf Slot"]
+    ReverseWAAPI --> Start

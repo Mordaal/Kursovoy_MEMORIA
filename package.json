@@ -1,0 +1,7 @@
+{
+  "name": "memoria-launcher",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix emredicin start"
+  }
+}

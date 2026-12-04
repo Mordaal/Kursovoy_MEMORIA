@@ -1,0 +1,7 @@
+{
+  "entryPoints": ["packages/almanac-core/src/index.ts"],
+  "tsconfig": "packages/almanac-core/tsconfig.json",
+  "out": "docs/api",
+  "name": "MEMORİA — almanac-core API",
+  "readme": "none"
+}

@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["./*"],
+      "@folio12/almanac-core": ["./packages/almanac-core/src/index.ts"],
+      "@folio12/almanac-core/*": ["./packages/almanac-core/src/*"]
+    }
+  },
+  "include": ["src", "packages/almanac-core/src", "tests"],
+  "exclude": ["dist", "node_modules"]
+}
