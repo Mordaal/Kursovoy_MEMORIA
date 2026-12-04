@@ -2,9 +2,9 @@
 
 # MEMORİA
 
-**Anılarını bir yılın sayfalarında sakla.**
+**Сохраняйте воспоминания на страницах своего года.**
 
-Etkileşimli bir kitaplık, aylık defterler ve kişisel arşiv deneyimi.
+Интерактивная книжная полка, ежемесячные дневники и личный архив.
 
 ![TypeScript](https://img.shields.io/badge/Frontend-TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Build-Vite-646CFF?logo=vite&logoColor=white)
@@ -12,79 +12,79 @@ Etkileşimli bir kitaplık, aylık defterler ve kişisel arşiv deneyimi.
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
 ![Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?logo=docker&logoColor=white)
 
-[Özellikler](#özellikler) · [Görseller](#görseller) · [Kurulum](#kurulum) · [Mimari](#mimari) · [Testler](#testler)
+[Возможности](#возможности) · [Скриншоты](#скриншоты) · [Установка](#установка) · [Архитектура](#архитектура) · [Тестирование](#тестирование)
 
 </div>
 
 ---
 
-MEMORİA, yılın her ayını ayrı bir kitap olarak sunan dijital bir almanaktır. Notları, kontrol listelerini ve hatırlatıcıları görsel bir kitaplıkta düzenler; tarayıcı tabanlı arayüzü Python ile geliştirilen bir API ve taşınabilir arşiv biçimleriyle birleştirir.
+MEMORİA — цифровой альманах, в котором каждый месяц года представлен отдельной книгой. Приложение объединяет заметки, списки задач и напоминания в интерактивной библиотеке, а браузерный интерфейс дополняют API на Python и переносимые форматы архивов.
 
-## Görseller
+## Скриншоты
 
-### Açık tema
+### Светлая тема
 
-![MEMORİA açık temada aylık kitaplık görünümü](emredicin/docs/ss_shelf_light.png)
+![Книжная полка MEMORİA в светлой теме](emredicin/docs/ss_shelf_light.png)
 
-### Koyu tema
+### Тёмная тема
 
-![MEMORİA koyu temada aylık kitaplık görünümü](emredicin/docs/ss_shelf_dark.png)
+![Книжная полка MEMORİA в тёмной теме](emredicin/docs/ss_shelf_dark.png)
 
-## Özellikler
+## Возможности
 
-- **Yıllık kitaplık:** 12 ayı temsil eden etkileşimli kitaplar ve çeyrek yıl filtreleri.
-- **Aylık sayfalar:** Her ay için 30 sayfalık defter; metin notları ve kontrol listeleri.
-- **Yer imleri ve hatırlatıcılar:** Önemli sayfaları işaretleme ve hatırlatıcılarla takip etme.
-- **Arama:** Metin, etiket ve yer imi özellikleri üzerinden arşivde gezinme.
-- **Çok dilli arayüz:** Türkçe, İngilizce ve Rusça.
-- **Veri saklama ve taşıma:** Tarayıcıda IndexedDB, API üzerinden saklama ve JSON / `.almn` içe ve dışa aktarma.
-- **Açık ve koyu tema:** Farklı çalışma ortamlarına uyum sağlayan arayüz.
+- **Годовая библиотека:** интерактивные книги для 12 месяцев и фильтры по кварталам.
+- **Страницы месяца:** блокнот на 30 страниц для каждого месяца, текстовые заметки и списки задач.
+- **Закладки и напоминания:** отмечайте важные страницы и следите за событиями.
+- **Поиск:** находите записи по тексту, тегам и свойствам закладок.
+- **Многоязычный интерфейс:** русский, английский и турецкий языки.
+- **Хранение и перенос данных:** IndexedDB в браузере, сохранение через API, импорт и экспорт JSON и `.almn`.
+- **Светлая и тёмная темы:** удобный интерфейс для разных условий работы.
 
-## Teknolojiler
+## Технологии
 
-| Katman | Teknolojiler |
+| Уровень | Технологии |
 | --- | --- |
-| Arayüz | TypeScript, Vite, CSS, IndexedDB |
-| Sunucu | Python, FastAPI, Pydantic, Uvicorn |
-| Veri biçimleri | JSON, CRC32 doğrulamalı `.almn` ikili biçimi |
-| Test | Vitest, pytest |
-| Dağıtım | Docker Compose, Nginx |
+| Интерфейс | TypeScript, Vite, CSS, IndexedDB |
+| Сервер | Python, FastAPI, Pydantic, Uvicorn |
+| Форматы данных | JSON и двоичный формат `.almn` с проверкой CRC32 |
+| Тестирование | Vitest, pytest |
+| Развёртывание | Docker Compose, Nginx |
 
-## Kurulum
+## Установка
 
-Uygulama kodu bu deponun `emredicin` klasöründedir. Aşağıdaki komutlar depo kökünden başlar.
+Код приложения находится в каталоге `emredicin`. Команды ниже начинаются с клонирования репозитория.
 
-### Gereksinimler
+### Требования
 
-- Node.js `20.19+` veya `22.12+` ve npm
-- Python `3.11+` ve pip
-- İsteğe bağlı: Docker ve Docker Compose
+- Node.js `20.19+` или `22.12+` и npm
+- Python `3.11+` и pip
+- Необязательно: Docker и Docker Compose
 
-### Windows ile yerel çalıştırma
+### Локальный запуск в Windows
 
 ```powershell
 git clone https://github.com/Mordaal/Kursovoy_MEMORIA.git
 cd Kursovoy_MEMORIA\emredicin
 
-# Node bağımlılıkları ve platforma özgü paketler
+# Установка зависимостей Node.js и платформенных пакетов
 npm.cmd install --include=optional
 
-# Python sanal ortamı ve API bağımlılıkları
+# Виртуальное окружение Python и зависимости API
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 
-# Arayüzü ve API'yi birlikte başlat
+# Запуск интерфейса и API
 npm.cmd start
 ```
 
-| Servis | Adres |
+| Сервис | Адрес |
 | --- | --- |
-| Web arayüzü | [localhost:3000](http://localhost:3000) |
-| Etkileşimli API belgeleri | [localhost:8000/docs](http://localhost:8000/docs) |
+| Веб-интерфейс | [localhost:3000](http://localhost:3000) |
+| Интерактивная документация API | [localhost:8000/docs](http://localhost:8000/docs) |
 
-Uygulamayı durdurmak için terminalde `Ctrl+C` tuşlarına basın. Rolldown için yerel bağımlılık hatası alırsanız `npm.cmd install --include=optional` komutunu yeniden çalıştırın ve npm kayıt sunucusuna erişiminizi kontrol edin.
+Чтобы остановить приложение, нажмите `Ctrl+C` в терминале. Если возникает ошибка отсутствующего нативного модуля Rolldown, повторно выполните `npm.cmd install --include=optional` и проверьте доступ к реестру npm.
 
-### macOS / Linux ile yerel çalıştırma
+### Локальный запуск в macOS / Linux
 
 ```bash
 git clone https://github.com/Mordaal/Kursovoy_MEMORIA.git
@@ -97,96 +97,96 @@ npm start
 
 ### Docker Compose
 
-Docker kuruluysa `emredicin` klasöründe:
+Если Docker установлен, выполните в каталоге `emredicin`:
 
 ```bash
 docker compose up --build
 ```
 
-Arayüz [localhost:8080](http://localhost:8080), API belgeleri [localhost:8000/docs](http://localhost:8000/docs) adresindedir. Compose, veri ve günlükler için kalıcı Docker birimleri kullanır. Servisleri durdurmak için `docker compose down` çalıştırın.
+Интерфейс доступен по адресу [localhost:8080](http://localhost:8080), документация API — [localhost:8000/docs](http://localhost:8000/docs). Compose использует постоянные тома Docker для данных и журналов. Для остановки сервисов выполните `docker compose down`.
 
-## Mimari
+## Архитектура
 
-Tarayıcıdaki TypeScript uygulaması aylık kitaplığı ve yerel depolamayı yönetir. Vite geliştirme sunucusu veya Docker içindeki Nginx, `/api` isteklerini FastAPI sunucusuna yönlendirir. Sunucu verileri doğrular ve arşivleri saklar.
+Приложение TypeScript в браузере управляет библиотекой и локальным хранилищем. Сервер разработки Vite или Nginx в Docker направляет запросы `/api` на сервер FastAPI. Сервер проверяет данные и сохраняет архивы.
 
-![İstemci, ters vekil sunucu, API ve kalıcı depolamayı gösteren mimari diyagramı](emredicin/docs/diag_02_architecture.png)
+![Диаграмма архитектуры клиента, обратного прокси, API и постоянного хранилища](emredicin/docs/diag_02_architecture.png)
 
 <details>
-<summary><strong>Diğer teknik diyagramları göster</strong></summary>
+<summary><strong>Показать другие технические диаграммы</strong></summary>
 
-### Sınıf yapısı
+### Структура классов
 
-![Almanak alan modeli ve sınıf ilişkileri](emredicin/docs/diag_01_uml_classes.png)
+![Модель альманаха и связи классов](emredicin/docs/diag_01_uml_classes.png)
 
-### Kitaplık algoritması
+### Алгоритм книжной полки
 
-![Kitaplık animasyon algoritması](emredicin/docs/diag_03_shelf_algorithm.png)
+![Алгоритм анимации книжной полки](emredicin/docs/diag_03_shelf_algorithm.png)
 
-### İkili arşiv biçimi
+### Двоичный формат архива
 
-![ALMN ikili protokolü](emredicin/docs/diag_04_binary_protocol.png)
+![Двоичный протокол ALMN](emredicin/docs/diag_04_binary_protocol.png)
 
-### Hatırlatıcı akışı
+### Поток напоминаний
 
-![Hatırlatıcı olay sırası](emredicin/docs/diag_05_sequence.png)
+![Последовательность событий напоминания](emredicin/docs/diag_05_sequence.png)
 
 </details>
 
-### Depo yapısı
+### Структура репозитория
 
 ```text
 .
 ├── README.md
 ├── emredicin/
-│   ├── src/                    # Tarayıcı arayüzü ve uygulama durumu
-│   ├── packages/almanac-core/  # TypeScript alan modeli ve araçları
-│   ├── backend/                # FastAPI ve Python çekirdek kütüphanesi
-│   ├── tests/                  # TypeScript testleri
-│   ├── docs/                   # Ekran görüntüleri ve diyagramlar
-│   ├── docker/                 # Sunucu ve arayüz Docker yapılandırması
-│   ├── scripts/                # Başlatma ve paketleme araçları
+│   ├── src/                    # Интерфейс браузера и состояние приложения
+│   ├── packages/almanac-core/  # Модель предметной области и инструменты TypeScript
+│   ├── backend/                # FastAPI и основная библиотека Python
+│   ├── tests/                  # Тесты TypeScript
+│   ├── docs/                   # Скриншоты и диаграммы
+│   ├── docker/                 # Конфигурация Docker для сервера и интерфейса
+│   ├── scripts/                # Скрипты запуска и сборки
 │   └── docker-compose.yml
-└── ...                         # Raporlar ve destekleyici dosyalar
+└── ...                         # Отчёты и вспомогательные файлы
 ```
 
 ## API
 
-Sunucu çalışırken tüm uç noktalar ve istek şemaları [Swagger arayüzünde](http://localhost:8000/docs) incelenebilir.
+Когда сервер запущен, все конечные точки и схемы запросов доступны в [интерфейсе Swagger](http://localhost:8000/docs).
 
-| Yöntem | Yol | Açıklama |
+| Метод | Путь | Описание |
 | --- | --- | --- |
-| `GET` | `/api/health` | Servis durumu |
-| `GET`, `PUT` | `/api/almanac` | Almanak verilerini oku veya kaydet |
-| `GET`, `POST` | `/api/export/binary` | `.almn` arşivi dışa aktar |
-| `POST` | `/api/import/binary` | `.almn` arşivi içe aktar |
-| `GET`, `POST` | `/api/export/json` | JSON arşivi dışa aktar |
-| `POST` | `/api/import/json` | JSON arşivi içe aktar |
-| `POST` | `/api/search` | Arşivde arama yap |
-| `GET`, `POST` | `/api/logs` | Uygulama günlüklerini görüntüle veya ekle |
+| `GET` | `/api/health` | Состояние сервиса |
+| `GET`, `PUT` | `/api/almanac` | Чтение и сохранение данных альманаха |
+| `GET`, `POST` | `/api/export/binary` | Экспорт архива `.almn` |
+| `POST` | `/api/import/binary` | Импорт архива `.almn` |
+| `GET`, `POST` | `/api/export/json` | Экспорт архива JSON |
+| `POST` | `/api/import/json` | Импорт архива JSON |
+| `POST` | `/api/search` | Поиск по архиву |
+| `GET`, `POST` | `/api/logs` | Просмотр и добавление записей журнала |
 
-## Testler
+## Тестирование
 
-Komutları `emredicin` klasöründe çalıştırın:
+Выполняйте команды в каталоге `emredicin`:
 
 ```powershell
-# TypeScript tip kontrolü, testler ve üretim derlemesi
+# Проверка типов TypeScript, тесты и production-сборка
 npm.cmd run lint
 npm.cmd test
 npm.cmd run build
 
-# Python testleri
+# Тесты Python
 $env:PYTHONPATH = "backend"
 .\.venv\Scripts\python.exe -m pytest backend/tests -v
 ```
 
-macOS / Linux üzerinde Python testleri için `PYTHONPATH=backend .venv/bin/python -m pytest backend/tests -v` kullanılabilir.
+В macOS / Linux для запуска тестов Python используйте `PYTHONPATH=backend .venv/bin/python -m pytest backend/tests -v`.
 
-## Ayrıntılı belgeler
+## Дополнительная документация
 
-- [Uygulama içi teknik README](emredicin/README.md)
-- [Mermaid diyagramları](emredicin/docs/diagrams/)
-- [Python bağımlılıkları](emredicin/backend/requirements.txt)
-- [Docker Compose yapılandırması](emredicin/docker-compose.yml)
+- [Технический README приложения](emredicin/README.md)
+- [Диаграммы Mermaid](emredicin/docs/diagrams/)
+- [Зависимости Python](emredicin/backend/requirements.txt)
+- [Конфигурация Docker Compose](emredicin/docker-compose.yml)
 
 ---
 
